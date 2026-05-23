@@ -5,11 +5,16 @@ async function handleResponse(response) {
   if (!response.ok) {
     let errMsg = 'Something went wrong';
     try {
-      const errorData = await response.json();
-      errMsg = errorData.message || errorData.error || errMsg;
+      const clonedResponse = response.clone();
+      try {
+        const errorData = await response.json();
+        errMsg = errorData.message || errorData.error || errMsg;
+      } catch (e) {
+        const text = await clonedResponse.text();
+        errMsg = text || response.statusText || errMsg;
+      }
     } catch (e) {
-      const errorText = await response.text();
-      errMsg = errorText || response.statusText || errMsg;
+      errMsg = response.statusText || errMsg;
     }
     throw new Error(errMsg);
   }
